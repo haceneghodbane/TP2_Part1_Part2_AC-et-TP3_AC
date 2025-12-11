@@ -1,0 +1,277 @@
+
+# tp2_Part1_Part2.py
+#-----------------
+import time
+from collections import defaultdict
+
+# 1. Lecture du fichier
+def read_file_to_list(valeurs_aleatoires):
+    values_list = []
+    with open(valeurs_aleatoires, 'r') as file:
+        for line in file:
+            values_list.append(int(line.strip()))
+    return values_list
+
+# 2. Comptage des occurrences (version initiale)
+def nombre_occurrences(values_list):
+    occurrences = {}
+    iterations = 0
+    for value in values_list:
+        if value in occurrences:
+            occurrences[value] += 1
+        else:
+            occurrences[value] = 1
+        iterations += 1
+    return occurrences, iterations
+
+# 4. Amélioration de l'algorithme
+def nombre_occurrences_ameliore(values_list):
+    occurrences = defaultdict(int)
+    iterations = 0
+    for value in values_list:
+        occurrences[value] += 1
+        iterations += 1
+    return dict(occurrences), iterations
+
+# TP1 - Partie 2: Tri par sélection
+def selection_sort(arr):
+    n = len(arr)
+    iterations = 0
+    for i in range(n):
+        min_idx = i
+        for j in range(i + 1, n):
+            iterations += 1
+            if arr[j] < arr[min_idx]:
+                min_idx = j
+        arr[i], arr[min_idx] = arr[min_idx], arr[i]
+    return arr, iterations
+
+# TP1 - Partie 2: Tri par fusion
+def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr, 0
+
+    mid = len(arr) // 2
+    left, left_iterations = merge_sort(arr[:mid])
+    right, right_iterations = merge_sort(arr[mid:])
+    merged, merge_iterations = merge(left, right)
+
+    total_iterations = left_iterations + right_iterations + merge_iterations
+    return merged, total_iterations
+
+def merge(left, right):
+    merged = []
+    i = j = iterations = 0
+    while i < len(left) and j < len(right):
+        iterations += 1
+        if left[i] < right[j]:
+            merged.append(left[i])
+            i += 1
+        else:
+            merged.append(right[j])
+            j += 1
+    merged.extend(left[i:])
+    merged.extend(right[j:])
+    return merged, iterations
+
+# Sauvegarde du tableau trié
+def write_to_file(sorted_array, filename):
+    with open(filename, 'w') as file:
+        for value in sorted_array:
+            file.write(str(value) + '\n')
+
+# Programme principal
+if __name__ == "__main__":
+    # Lecture du fichier
+    values_list = read_file_to_list("valeurs_aleatoires.txt")
+    
+    # Comptage des occurrences
+    start_time = time.time()
+    occurrences, iterations = nombre_occurrences(values_list)
+    end_time = time.time()
+    print("Occurrences (initial):", occurrences)
+    print("Nombre d'itérations:", iterations)
+    print("Temps d'exécution (comptage initial):", end_time - start_time, "secondes\n")
+
+    # Version améliorée du comptage des occurrences
+    start_time = time.time()
+    optimized_occurrences, iterations = nombre_occurrences_ameliore(values_list)
+    end_time = time.time()
+    print("Occurrences (amélioré):", optimized_occurrences)
+    print("Nombre d'itérations:", iterations)
+    print("Temps d'exécution (comptage amélioré):", end_time - start_time, "secondes\n")
+
+    # Tri par sélection
+    start_time = time.time()
+    sorted_selection, iterations = selection_sort(values_list.copy())
+    end_time = time.time()
+    print("Tableau trié (tri par sélection):", sorted_selection)
+    print("Nombre d'itérations:", iterations)
+    print("Temps d'exécution (tri par sélection):", end_time - start_time, "secondes\n")
+
+    # Tri par fusion
+    start_time = time.time()
+    sorted_merge, iterations = merge_sort(values_list.copy())
+    end_time = time.time()
+    print("Tableau trié (tri par fusion):", sorted_merge)
+    print("Nombre d'itérations:", iterations)
+    print("Temps d'exécution (tri par fusion):", end_time - start_time, "secondes\n")
+
+    # Sauvegarde du tableau trié
+    write_to_file(sorted_merge, "valeurs_aleatoires_tries.txt")
+    print("Tableau trié sauvegardé dans 'valeurs_aleatoires_tries.txt'.")
+
+# TP3
+#****************
+import math
+import itertools
+# --------------------------------------------------------------------
+# Fonction brute force TSP
+# --------------------------------------------------------------------
+def brute_force_tsp(distances):
+    n = len(distances)
+
+    start = 0                            # On fixe la ville de départ (Alger)
+    cities = list(range(1, n))           # Les autres villes à permuter
+
+    best_length = math.inf               # On initialise la meilleure distance
+    best_route = None
+
+    # Tester toutes les permutations des villes 1..n-1
+    for perm in itertools.permutations(cities):
+        route = [start] + list(perm) + [start]   # Route complète (aller-retour)
+        
+        # Calcul de la distance de la route
+        length = 0
+        for i in range(len(route) - 1):
+            length += distances[route[i]][route[i+1]]
+
+        # Mise à jour du minimum
+        if length < best_length:
+            best_length = length
+            best_route = route
+
+    return best_route, best_length
+
+
+
+# --------------------------------------------------------------------
+# Liste des 10 villes
+# --------------------------------------------------------------------
+cities = [
+    "Alger","Batna","Oran","Sétif","Constantine",
+    "Tlemcen","Ouargla","Annaba","Béchar","Tizi-Ouzou"
+]
+
+
+# --------------------------------------------------------------------
+# Matrice des distances
+# --------------------------------------------------------------------
+D = [
+    [0,   430, 415, 260, 320, 520, 770, 600, 970, 110],
+    [430,   0, 798, 100, 120, 620, 420, 300, 950, 350],
+    [415, 798,   0, 430, 500, 180, 850, 780, 720, 380],
+    [260, 100, 430,   0, 115, 500, 620, 310, 800, 250],
+    [320, 120, 500, 115,   0, 550, 610, 160, 950, 340],
+    [520, 620, 180, 500, 550,   0,1000, 720, 450, 540],
+    [770, 420, 850, 620, 610,1000,   0, 720, 770, 640],
+    [600, 300, 780, 310, 160, 720, 720,   0,1150, 360],
+    [970, 950, 720, 800, 950, 450, 770,1150,   0,1160],
+    [110, 350, 380, 250, 340, 540, 640, 360,1160,   0]
+]
+
+
+# --------------------------------------------------------------------
+# Appel de la fonction brute force
+# --------------------------------------------------------------------
+best_route, best_length = brute_force_tsp(D)
+
+
+# --------------------------------------------------------------------
+# Affichage du résultat
+# --------------------------------------------------------------------
+print("Best route (indices) :", best_route)
+print("Best route (villes)  :", [cities[i] for i in best_route])
+print("Best route length    :", best_length)
+#**********************************************
+# TP3 V2 Implémentation de Nearest Neighbor TSP
+#*********************************************
+import time
+from math import inf
+
+def nearest_neighbor_tsp(distances, cities, start_index=0):
+    """
+    Implémente l’approche du Plus Proche Voisin pour résoudre approximativement le TSP.
+
+    Paramètres :
+        - distances : Matrice des distances entre les villes (2D list).
+        - cities : Liste des noms des villes.
+        - start_index : Indice de la ville de départ (par défaut 0 = Alger).
+
+    Retourne :
+        - best_route : La route générée par l'algorithme du plus proche voisin.
+        - best_length : La distance totale de cette route.
+    """
+    n = len(cities)  # Nombre total de villes
+    visited = [False] * n  # Suivi des villes visitées
+    current_city = start_index  # Ville de départ
+    best_route = []  # Route finale
+    best_length = 0  # Distance totale
+
+    # Marquer la ville de départ comme visitée
+    visited[current_city] = True
+    best_route.append(cities[current_city])
+
+    for _ in range(n - 1):  # Répéter pour visiter toutes les autres villes
+        nearest_city = -1  # Initialiser l'indice de la ville la plus proche
+        nearest_distance = inf  # Initialiser la distance minimale
+
+        # Trouver la ville non visitée la plus proche
+        for next_city in range(n):
+            if not visited[next_city] and distances[current_city][next_city] < nearest_distance:
+                nearest_city = next_city
+                nearest_distance = distances[current_city][next_city]
+
+        # Mettre à jour la ville actuelle et ajouter à la route
+        current_city = nearest_city
+        visited[current_city] = True
+        best_route.append(cities[current_city])
+        best_length += nearest_distance
+
+    # Revenir à la ville de départ pour compléter le cycle
+    best_length += distances[current_city][start_index]
+    best_route.append(cities[start_index])
+
+    return best_route, best_length
+
+
+# Exemple d'utilisation
+if __name__ == "__main__":
+    # Matrice des distances entre les villes (exemple)
+    distances = [
+        [0, 300, 400, 500, 600, 700, 800, 900, 1000, 1100],  # Alger
+        [300, 0, 200, 300, 400, 500, 600, 700, 800, 900],    # Batna
+        [400, 200, 0, 100, 200, 300, 400, 500, 600, 700],    # Oran
+        [500, 300, 100, 0, 100, 200, 300, 400, 500, 600],    # Sétif
+        [600, 400, 200, 100, 0, 100, 200, 300, 400, 500],    # Constantine
+        [700, 500, 300, 200, 100, 0, 100, 200, 300, 400],    # Tlemcen
+        [800, 600, 400, 300, 200, 100, 0, 100, 200, 300],    # Ouargla
+        [900, 700, 500, 400, 300, 200, 100, 0, 100, 200],    # Annaba
+        [1000, 800, 600, 500, 400, 300, 200, 100, 0, 100],   # Béchar
+        [1100, 900, 700, 600, 500, 400, 300, 200, 100, 0]    # Tizi-Ouzou
+    ]
+
+    cities = ["Alger", "Batna", "Oran", "Sétif", "Constantine", "Tlemcen", "Ouargla", "Annaba", "Béchar", "Tizi-Ouzou"]
+
+    # Mesurer le temps d'exécution
+    start_time = time.time()
+
+    # Appeler la fonction Nearest Neighbor TSP
+    best_route, best_length = nearest_neighbor_tsp(distances, cities)
+
+    end_time = time.time()
+
+    # Afficher les résultats
+    print("Route optimale (Plus Proche Voisin) :", best_route)
+    print("Distance totale :", best_length)
+    print("Temps d'exécution :", round(end_time - start_time, 6), "secondes")
